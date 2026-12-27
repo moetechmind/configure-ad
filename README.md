@@ -1,231 +1,64 @@
-<p align="center">
-<img src="https://i.imgur.com/pU5A58S.png" height="40%" width="70%"alt="Microsoft Active Directory Logo"/>
-</p>
+# Active Directory lab in Microsoft Azure
 
-<h1>Configuring Active Directory (On-Premises) Within Azure</h1>
-This tutorial outlines the implementation of on-premises Active Directory within Azure Virtual Machines.<br />
+I set up a small Windows domain in Azure: one domain controller, one client computer, and a large batch of user accounts created with PowerShell.
 
+I completed this lab as part of my IT training with CourseCareers.
 
-<!-- <h2>Video Demonstration</h2>
+## Lab setup
 
-- ### [YouTube: How to Deploy on-premises Active Directory within Azure Compute](https://www.youtube.com) -->
+| Machine | Operating system | Role |
+| --- | --- | --- |
+| DC-1 | Windows Server 2022 | Domain controller and DNS server for `myadproject.com` |
+| Client-1 | Windows 10 (21H2) | Computer joined to the domain |
 
-<h2>Environments and Technologies Used</h2>
+Both virtual machines were in the same Azure resource group and virtual network. I connected to them with Remote Desktop.
 
-- Microsoft Azure (Virtual Machines/Compute)
-- Remote Desktop
-- Active Directory Domain Services
-- PowerShell
+## What I did
 
-<h2>Operating Systems Used </h2>
+### 1. Prepared the network
 
-- Windows Server 2022
-- Windows 10 (21H2)
+- Created both virtual machines and gave DC-1 a static private IP address, so Client-1 could always find it.
+- Ran a continuous ping from Client-1 to DC-1.
+- Allowed inbound ICMPv4 in the Windows firewall on DC-1, then confirmed on Client-1 that the ping was getting replies.
 
-<h2>High-Level Deployment and Configuration Steps</h2>
+### 2. Created the domain
 
-- Create Resources
-- Ensure Connectivity between the client and Domain Controller
-- Install Active Directory
-- Create an Admin and Normal User Account in AD
-- Join Client-1 to your domain (myadproject.com)
-- Setup Remote Desktop for non-administrative users on Client-1
-- Create additional users and attempt to log into client-1 with one of the users
+- Installed Active Directory Domain Services on DC-1.
+- Promoted DC-1 to a domain controller in a new forest, `myadproject.com`.
 
-<h2>Deployment and Configuration Steps</h2>
-<br />
-<br />
-<h3 align="center">Setup Resources in Azure</h3>
-<br />
-<p>
-  Create the Domain Controller VM (Windows Server 2022) named “DC-1”:
-</p>
-<p>
-  <img src="https://i.imgur.com/gaAzjvb.png" height="75%" width="100%" alt="resource group"/>
-  <img src="https://i.imgur.com/hubTfey.png" height="75%" width="100%" alt="vm ms server"/>
-</p>
-<p>
-  Create the Client VM (Windows 10) named “Client-1”. Use the same Resource Group and Vnet that was created in previous step:
-</p>
-<p>
-  <img src="https://i.imgur.com/XyEmv8f.png" height="75%" width="100%" alt="vm windows"/>
-</p>
-<p>
-  Set Domain Controller’s NIC Private IP address to be static:
-</p>
-<p>
-  <img src="https://i.imgur.com/KHU9kC4.png" height="75%" width="100%" alt="static ip"/>
-</p>
-<p>
-  Ensure that both VMs are in the same Vnet (you can check the topology with Network Watcher):
-</p>
-<p>
-  <img src="https://i.imgur.com/rFpHLdQ.png" height="75%" width="100%" alt="topology"/>
-</p>
-<br />
-<br />
-<h3 align="center">Ensure Connectivity between the client and Domain Controller</h3>
-<br />
-<p>
-  Login to Client-1 with Remote Desktop and ping DC-1’s private IP address with ping -t <ip address> (perpetual ping):
-</p>
-<p>
-  <img src="https://i.imgur.com/bnPM9tX.png" height="75%" width="100%" alt="perpetual ping"/>
-</p>
-<p>
-  Login to the Domain Controller and enable ICMPv4 in on the local windows firewall:
-</p>
-<p>
-  <img src="https://i.imgur.com/ZpPyEkt.png" height="75%" width="100%" alt="enable ICMPv4"/>
-</p>
-<p>
-  Check back at Client-1 to see the ping succeed:
-</p>
-<p>
-  <img src="https://i.imgur.com/8o3OfjY.png" height="75%" width="100%" alt="ping success"/>
-</p>
-<br />
-<br />
-<h3 align="center">Install Active Directory</h3>
-<br />
-<p>
-  Login to DC-1 and install Active Directory Domain Services:
-</p>
-<p>
-  <img src="https://i.imgur.com/A1V9XJ5.png" height="75%" width="100%" alt="active directory install"/>
-</p>
-<p>
-  Promote as a Domain Controller:
-</p>
-<p>
-  <img src="https://i.imgur.com/zi15fw4.png" height="75%" width="100%" alt="domain controller promotion"/>
-</p>
-<p>
-  Setup a new forest as myactivedirectory.com (can be anything, just remember what it is - I ultimately did set it up as myadproject.com which you'll see in the next pic):
-</p>
-<p>
-  <img src="https://i.imgur.com/DCFUVrM.png" height="75%" width="100%" alt="set new forest"/>
-</p>
-<p>
-  Restart and then log back into DC-1 as user: myadproject.com\labuser:
-</p>
-<p>
-</p>
-<br />
-<br />
-<h3 align="center">Create an Admin and Normal User Account in AD</h3>
-<br />
-<p>
-  In Active Directory Users and Computers (ADUC), create an Organizational Unit (OU) called “_EMPLOYEES” and another one called "_ADMINS":
-</p>
-<p>
-  <img src="https://i.imgur.com/cYmv0r7.png" height="75%" width="100%" alt="organizational unit"/>
-  <img src="https://i.imgur.com/v02CBPI.png" height="75%" width="100%" alt="organizational unit"/>
-</p>
-<p>
-  Create a new employee named “Jane Doe” with the username of “jane_admin”:
-</p>
-<p>
-  <img src="https://i.imgur.com/h546E6L.png" height="75%" width="100%" alt="admin creation"/>
-</p>
-<p>
-  Add jane_admin to the “Domain Admins” Security Group:
-</p>
-<p>
-  <img src="https://i.imgur.com/mnLwTgq.png" height="75%" width="100%" alt="security group"/>
-</p>
-<p>  
-  Log out/close the Remote Desktop connection to DC-1 and log back in as “myadproject.com\jane_admin”. Use jane_admin as your admin account from now on:
-</p>
-<p>
-</p>
-<br />
-<br />
-<h3 align="center">Join Client-1 to your domain (myadproject.com)</h3>
-<br />
-<p>
-  From the Azure Portal, set Client-1’s DNS settings to the DC’s Private IP address:
-</p>
-<p>
-  <img src="https://i.imgur.com/1KRsjI6.png" height="75%" width="100%" alt="client dns settings"/>
-</p>
-<p>
-  From the Azure Portal, restart Client-1.
-</p>
-<p>
-  Login to Client-1 (Remote Desktop) as the original local admin (labuser) and join it to the domain (computer will restart):
-</p>
-<p>
-  <img src="https://i.imgur.com/50wszcP.png" height="75%" width="100%" alt="domain joining"/>
-</p>
-<p>
-  Login to the Domain Controller (Remote Desktop) and verify Client-1 shows up in Active Directory Users and Computers (ADUC) inside the “Computers” container on the root of the domain.
-</p>
-<p>
-  Create a new OU named “_CLIENTS” and drag Client-1 into there:
-</p>
-<p>
-  <img src="https://i.imgur.com/vB1n9m0.png" height="75%" width="100%" alt="active directory client verification"/>
-</p>
-<br />
-<br />
-<h3 align="center">Setup Remote Desktop for non-administrative users on Client-1</h3>
-<br />
-<p>
-  Log into Client-1 as mydomain.com\jane_admin and open system properties.
-</p>
-<p>
-  Click “Remote Desktop”.
-</p>
-<p>
-  Allow “domain users” access to remote desktop.
-</p>
-<p>
-  You can now log into Client-1 as a normal, non-administrative user now.
-</p>
-<p>
-  Normally you’d want to do this with Group Policy that allows you to change MANY systems at once (maybe a future lab):
-</p>
-<p>
-  <img src="https://i.imgur.com/8BfpT3s.png" height="75%" width="100%" alt="remote desktop setup"/>
-</p>
-<br />
-<br />
-<h3 align="center">Create a bunch of additional users and attempt to log into client-1 with one of the users</h3>
-<br />
-<p>
-  Login to DC-1 as jane_admin
-</p>
-<p>
-  Open PowerShell_ise as an administrator.
-</p> 
-<p>  
-  Create a new File and paste the contents of this script (https://github.com/Xinloiazn/configure-ad/blob/main/adscript.ps1) into it:
-</p>
-<p>
-  <img src="https://i.imgur.com/0i8uApf.png" height="75%" width="100%" alt="create users script"/>
-</p>
-<p>
-  Run the script and observe the accounts being created:
-</p>
-<p>
-  <img src="https://i.imgur.com/6QOGzs6.png" height="75%" width="100%" alt="observe create users script"/>
-</p>
-<p>
-  When finished, open ADUC and observe the accounts in the appropriate OU and attempt to log into Client-1 with one of the accounts (take note of the password in the script):
-</p>
-<p>
-  <img src="https://i.imgur.com/ZZCfiCp.png" height="75%" width="100%" alt="employee user accounts"/>
-  <img src="https://i.imgur.com/cqsddjn.png" height="75%" width="100%" alt="employee user login"/>
-</p>
-<br />
-<br />
-<p>
-  This lab set up a Windows Server 2022 domain controller in Azure, joined a Windows 10 client to the domain, and used PowerShell to create user accounts in bulk.
-</p>
-<p>
-  Now that we're done, DON'T FORGET TO CLEAN UP YOUR AZURE ENVIRONMENT so that you don't incur unnecessary charges.
-</p>
-<p>
-  Close your Remote Desktop connection, delete the Resource Group(s) created at the beginning of this tutorial, and verify Resource Group deletion.
-</p>
+### 3. Set up an admin account
+
+- Created two organizational units (OUs), `_EMPLOYEES` and `_ADMINS`.
+- Created a user, `jane_admin`, and added it to the Domain Admins group.
+- Used `jane_admin` for admin work from then on, instead of the original local account.
+
+### 4. Joined the client to the domain
+
+- Changed Client-1's DNS server to DC-1's private IP address in the Azure portal, then restarted Client-1. A computer has to use the domain's DNS to find the domain controller.
+- Joined Client-1 to `myadproject.com`.
+- Confirmed that Client-1 appeared in Active Directory Users and Computers, and moved it into a `_CLIENTS` OU.
+
+### 5. Gave standard users remote access
+
+- Allowed the Domain Users group to connect to Client-1 with Remote Desktop.
+
+In a real company, Group Policy would be a better way to apply this setting to many computers at once.
+
+### 6. Created users in bulk
+
+- Ran a PowerShell script on DC-1 that generates random names and creates close to 1,000 accounts in the `_EMPLOYEES` OU.
+- Signed in to Client-1 with one of the new accounts to confirm that it worked.
+
+I didn't write the script. It comes from [Xinloiazn/configure-ad](https://github.com/Xinloiazn/configure-ad/blob/main/adscript.ps1). It gives every account the same password, which is only acceptable in a temporary lab.
+
+### 7. Cleaned up
+
+- Deleted the Azure resource group so the lab wouldn't keep adding charges.
+
+## Skills practiced
+
+- Installing Active Directory and promoting a domain controller
+- Managing users, groups and OUs
+- Joining a Windows computer to a domain
+- Checking connectivity, DNS settings and firewall rules
+- Running PowerShell scripts for account creation
