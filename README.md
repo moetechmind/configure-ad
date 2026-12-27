@@ -221,7 +221,7 @@ This tutorial outlines the implementation of on-premises Active Directory within
 <br />
 <br />
 <p>
-  I hope this tutorial helped you learn a little bit about network security protocols and observe traffic between virtual machines. This can be easily done on a PC or a Mac. Mac would just have an extra step to download the Remote Desktop App.
+  This lab set up a Windows Server 2022 domain controller in Azure, joined a Windows 10 client to the domain, and used PowerShell to create user accounts in bulk.
 </p>
 <p>
   Now that we're done, DON'T FORGET TO CLEAN UP YOUR AZURE ENVIRONMENT so that you don't incur unnecessary charges.
