@@ -46,10 +46,10 @@ In a real company, Group Policy would be a better way to apply this setting to m
 
 ### 6. Created users in bulk
 
-- Ran a PowerShell script on DC-1 that generates random names and creates close to 1,000 accounts in the `_EMPLOYEES` OU.
+- Ran an existing PowerShell script on DC-1 that generates random names and creates close to 1,000 accounts in the `_EMPLOYEES` OU.
 - Signed in to Client-1 with one of the new accounts to confirm that it worked.
 
-I didn't write the script. It comes from [Xinloiazn/configure-ad](https://github.com/Xinloiazn/configure-ad/blob/main/adscript.ps1). It gives every account the same password, which is only acceptable in a temporary lab.
+The script gives every account the same password, which is only acceptable in a temporary lab.
 
 ### 7. Cleaned up
 
